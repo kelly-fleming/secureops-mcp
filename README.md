@@ -1,6 +1,7 @@
 # SecureOps MCP
 
 [![CI](https://github.com/kelly-fleming/secureops-mcp/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kelly-fleming/secureops-mcp/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/kelly-fleming/secureops-mcp)](https://github.com/kelly-fleming/secureops-mcp/releases/latest)
 
 SecureOps MCP is my experimental personal hobby project for trying out cloud resource governance workflows through the Model Context Protocol (MCP). I work on it in my own time, independently of any company or commercial entity. It uses a local SQLite database of fictional AWS, Azure, and GCP resources to demonstrate deterministic analysis, policy previews, change proposals, independent human review, simulated execution, and audit records. The full local workflow uses stdio, with a separate authenticated read-only Streamable HTTP entry for resource inspection; every resource change stays in synthetic local state.
 
