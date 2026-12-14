@@ -1,3 +1,15 @@
+# Personal operator notes, plans, and automation (kept locally)
+AGENTS.md
+/.codex/
+/codex_cycle.bash
+/current_codex_plan.md
+/future_todos.md
+/todos.instructions.md
+/todos_future.md
+/docs/pre-publication-checklist.md
+/docs/release-checklist.md
+/docs/verification-log.md
+
 # Build outputs
 node_modules/
 .npm-cache/

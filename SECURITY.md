@@ -28,8 +28,14 @@ production identity isolation or protect a compromised OS account.
 
 Operational diagnostics use fixed fields and validated synthetic IDs on stderr;
 they are separate from transactional audit events and do not authorize actions.
-The app has internal read-only HTTP configuration and a read-only server-factory
-boundary, but no runnable HTTP listener or request-authentication layer. See the
+The separate Streamable HTTP entry exposes only three resource-read tools using
+an existing read-only database and a server-issued viewer context. It validates
+Host, Origin, method and path, bounds request bodies and network timeouts, and
+requires the configured shared Bearer secret before dispatch. A bounded in-memory
+socket-peer rate limit counts routed requests before authentication. No forwarded
+identity or address headers grant authority. This is a local demonstration, not a
+production identity system, distributed rate limiter, or TLS service. Keep it on
+loopback; see [HTTP setup](docs/http.md). See the
 [threat model](docs/threat-model.md), [permissions](docs/permissions.md),
 [local authentication and audit storage](docs/auth-audit-storage.md), and
 [workflow storage](docs/workflow-storage.md) for the detailed limits.

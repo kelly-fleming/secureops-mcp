@@ -54,6 +54,9 @@ Closing the client leaves the managed container running.
 **Ports:** the implemented stdio application has no network listeners or
 published ports, so it cannot conflict with other apps' port allocations.
 The lifecycle script runs the local stdio app; it does not add an HTTP service.
+To run the optional read-only HTTP service with Docker, follow
+[HTTP Docker setup](http.md#docker-setup). It publishes only host loopback port
+24063 and requires a private Bearer token and an existing seeded database.
 
 `bash deploy.sh demo:setup` explicitly resets the disposable volume database
 and creates a pending proposal. After review, use
@@ -95,8 +98,8 @@ the repository root as its working directory:
 Keep `-T` for MCP: allocating a terminal can alter protocol frames. The server
 uses `/app/data/demo/secureops-demo.db` inside the named `demo-data` volume.
 The volume is separate from the host's `data/demo/secureops-demo.db`. Seed it
-before requesting fictional resources. There is no HTTP listener or published
-port; the implemented transport is stdio.
+before requesting fictional resources. This Compose service uses stdio and publishes no port. The separate
+[HTTP entry](http.md#docker-setup) uses the optional `http` profile.
 
 With Node available on the host, the dependency-free compiled smoke client can
 verify initialization, all eight tools, twelve resources, a detail read,
