@@ -1,7 +1,6 @@
 # SecureOps MCP
 
 [![CI](https://github.com/kelly-fleming/secureops-mcp/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kelly-fleming/secureops-mcp/actions/workflows/ci.yml)
-
 [![Release](https://img.shields.io/github/v/release/kelly-fleming/secureops-mcp)](https://github.com/kelly-fleming/secureops-mcp/releases/latest)
 
 See the [changelog](CHANGELOG.md) for version history and technical changes.
