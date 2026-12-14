@@ -44,3 +44,58 @@ jobs:
 
       - name: Check formatting
         run: npm run format:check
+
+      - name: Verify compiled HTTP and stdio on a disposable database
+        shell: bash
+        timeout-minutes: 4
+        run: |
+          set -euo pipefail
+          demo_dir="$(mktemp -d)"
+          server_pid=''
+          cleanup() {
+            if [ -n "$server_pid" ]; then
+              kill "$server_pid" 2>/dev/null || true
+              wait "$server_pid" || true
+            fi
+            rm -rf "$demo_dir"
+          }
+          trap cleanup EXIT
+          # Seed only the exact supported demo path, relative to a fresh private
+          # working directory. Resolve the compiled entry from the checkout.
+          repo_dir="$PWD"
+          export SECUREOPS_DB_PATH="$demo_dir/data/demo/secureops-demo.db"
+          (
+            cd "$demo_dir"
+            SECUREOPS_MODE=local-full node "$repo_dir/dist/cli/commands/db.js" seed --db-path "$SECUREOPS_DB_PATH"
+          )
+          export SECUREOPS_HTTP_AUTH_TOKEN_FILE="$demo_dir/token"
+          node --input-type=module -e 'import { randomBytes } from "node:crypto"; import { writeFileSync } from "node:fs"; writeFileSync(process.env.SECUREOPS_HTTP_AUTH_TOKEN_FILE, randomBytes(32).toString("base64url"), {mode:0o600,flag:"wx"});'
+          export SECUREOPS_HTTP_HOST=127.0.0.1 SECUREOPS_HTTP_PORT=24063
+          export SECUREOPS_HTTP_ALLOWED_ORIGINS=http://127.0.0.1:24063
+          start_listener() {
+            SECUREOPS_MODE=http-demo node dist/http/server.js &
+            server_pid=$!
+            for attempt in {1..30}; do
+              if [ "$(curl --max-time 2 -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:24063/mcp)" = 401 ]; then return; fi
+              kill -0 "$server_pid"
+              sleep 1
+            done
+            return 1
+          }
+          echo 'Verify compiled HTTP listener before restart'
+          start_listener
+          node scripts/smoke-http.mjs "$SECUREOPS_HTTP_AUTH_TOKEN_FILE"
+          kill "$server_pid"
+          wait "$server_pid"
+          server_pid=''
+          echo 'Verify compiled HTTP listener after restart'
+          start_listener
+          node scripts/smoke-http.mjs "$SECUREOPS_HTTP_AUTH_TOKEN_FILE"
+          kill "$server_pid"
+          wait "$server_pid"
+          server_pid=''
+          echo 'Verify compiled stdio'
+          SECUREOPS_MODE=local-full node scripts/smoke-stdio.mjs
+
+      - name: Audit production dependency lock
+        run: npm audit --omit=dev --audit-level=moderate

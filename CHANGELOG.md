@@ -25,9 +25,9 @@ recorded here.
 - Bounded process-local rate limiting before authentication and database access,
   with HTTP 429 and Retry-After, independent peer budgets and bounded memory.
 - Regression tests for concurrent read-only requests and unauthorized floods.
-- A localhost HTTP smoke client and [instructions for checking the compiled
-  HTTP listener](docs/http.md#reproduce-the-http-client-contract) before and after
-  a local restart.
+- CI smoke checks for both compiled transports using a disposable demo database,
+  with the HTTP check repeated after a restart. The [HTTP smoke client
+  instructions](docs/http.md#reproduce-the-http-client-contract) cover local runs.
 
 ### Changed
 
