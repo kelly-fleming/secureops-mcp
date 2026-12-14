@@ -1,7 +1,10 @@
 # SecureOps MCP
 
 [![CI](https://github.com/kelly-fleming/secureops-mcp/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kelly-fleming/secureops-mcp/actions/workflows/ci.yml)
+
 [![Release](https://img.shields.io/github/v/release/kelly-fleming/secureops-mcp)](https://github.com/kelly-fleming/secureops-mcp/releases/latest)
+
+See the [changelog](CHANGELOG.md) for version history and technical changes.
 
 SecureOps MCP is my experimental personal hobby project for trying out cloud resource governance workflows through the Model Context Protocol (MCP). I work on it in my own time, independently of any company or commercial entity. It uses a local SQLite database of fictional AWS, Azure, and GCP resources to demonstrate deterministic analysis, policy previews, change proposals, independent human review, simulated execution, and audit records. The full local workflow uses stdio, with a separate authenticated read-only Streamable HTTP entry for resource inspection; every resource change stays in synthetic local state.
 
@@ -72,13 +75,41 @@ The separate interactive CLI enrolls a first local reviewer, lists pending propo
 
 ## How it fits together
 
-```text
-MCP client ── stdio ── tool handler ── application service ── SQLite
-                                  ├── resource and change validation
-                                  └── current policy assessment
+```mermaid
+flowchart TD
+    C["Local MCP client"] --> S["stdio transport"]
+    H["HTTP MCP client"] --> G["Host and Origin validation<br/>Request limits and rate limiting"]
+    G --> A["Bearer authentication"]
 
-Human reviewer ── interactive CLI ── authenticated decision ── SQLite
+    S --> L["Local agent identity<br/>8 MCP tools"]
+    A --> V["Read-only viewer identity<br/>3 MCP tools"]
+
+    L --> P["Resource analysis<br/>Policy and proposal services"]
+    P --> E["Controlled simulated execution"]
+
+    R["Independent human reviewer"] --> CLI["Authenticated interactive CLI"]
+    CLI --> D["Approval or rejection"]
+    D --> DB[("Local SQLite database")]
+    DB --> E
+
+    E --> T["Recheck approval, policy<br/>and resource version"]
+    T --> W["Transactional state changes<br/>and audit events"]
+    W --> DB
+
+    P --> DB
+    V --> RO["Read-only resource services"]
+    RO -->|Read-only connection| DB
+
+    classDef local fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+    classDef safe fill:#dcfce7,stroke:#16a34a,color:#14532d
+    classDef review fill:#fef3c7,stroke:#d97706,color:#78350f
+
+    class C,S,L,P,E,T,W local
+    class H,G,A,V,RO safe
+    class R,CLI,D review
 ```
+
+*The architecture separates authenticated read-only HTTP access from local stdio workflows, with independent human approval, capability-based authorization, and transactional audit logging. All cloud resources and operations are simulated locally.*
 
 The MCP client supplies requests, not reviewer authority. The server issues the local agent's capabilities; strict tool schemas and application services enforce supported actions and state transitions. A human reviewer authenticates in the CLI, away from MCP arguments, and a later simulated execution rechecks the stored decision, current policy, and resource version inside a write transaction. Workflow changes append audit events in the same transaction. Hash-chain verification describes consistency of rows still present; it cannot protect a database file from someone who can rewrite it. See [workflow storage](docs/workflow-storage.md), [permissions](docs/permissions.md), and the [threat model](docs/threat-model.md) for the boundaries.
 
