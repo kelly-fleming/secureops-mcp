@@ -3,6 +3,55 @@
 Significant changes to this experimental personal hobby project are
 recorded here.
 
+## 0.4.0 - 2026-12-14
+
+### Added
+
+- Read-only Streamable HTTP entry at POST `/mcp`, using the SDK v2 per-request
+  handler and compatible Node adapter. It exposes only `list_resources`,
+  `get_resource`, and `analyze_resource` with a server-issued viewer identity.
+- Single-operator demonstration Bearer authentication before MCP dispatch,
+  using constant-time comparison of fixed-size digests and rejecting missing,
+  malformed, incorrect, or ambiguous credentials without echoing secrets.
+- Existing read-only SQLite and migration-readiness requirements, request and
+  connection cleanup, bounded request bodies, and Host/Origin checks. The default
+  listener binds to loopback on port 24063; configured ports use 24000–24999.
+- HTTP setup and private random-secret provisioning guidance, plus authored
+  authentication and transport regression contracts.
+- Optional Docker HTTP profile with a loopback-only published port, private
+  token-file mount, and readiness check. SQLite connections remain read-only;
+  the data volume permits WAL shared-memory sidecars.
+
+- Bounded process-local rate limiting before authentication and database access,
+  with HTTP 429 and Retry-After, independent peer budgets and bounded memory.
+- Regression tests for concurrent read-only requests and unauthorized floods.
+- A localhost HTTP smoke client and [instructions for checking the compiled
+  HTTP listener](docs/http.md#reproduce-the-http-client-contract) before and after
+  a local restart.
+
+### Changed
+
+- Upgrade MCP server/client to 2.4.0 and Node adapter to 2.1.2, with resolver-generated
+  patched Hono dependencies and cross-spawn 7.1.2. Package and MCP server identity
+  now use 0.4.0.
+
+### Fixed
+
+- Preserve `Cache-Control: no-store` on legacy streamed HTTP responses as well
+  as modern responses and failures.
+- Await in-progress request cleanup during shutdown and close each SDK instance
+  once. Reuse immutable migration assets while rechecking each database schema.
+
+### Limitations
+
+- Authentication is a shared demonstration secret, not production OAuth/OIDC.
+  Tokens have no built-in expiry or persistent rate limiting; rotation requires
+  restarting the listener. No HTTP workflow writes or reviewer decisions exist.
+- The default Docker Compose service remains stdio with no published HTTP port.
+- Rate limiting is process-local, not a distributed abuse-prevention system.
+  No public deployment, real infrastructure change or production security assurance
+  is implied by this release.
+
 ## 0.3.0 - 2026-10-27
 
 ### Changed
@@ -16,7 +65,7 @@ recorded here.
 - Eight annotated walkthrough images documenting an automated MCP Inspector and authenticated CLI demonstration, including the blocked execution before approval.
 - Representative MCP tool inputs, structured results, and error examples in examples/sample-tool-results.json to help developers understand tool contracts without running the application.
 - Screenshot provenance and capture documentation identifying the environment, test scenario, observed behavior, and verification limitations.
-- Root-level AGENTS.md with implementation guidance for coding agents working with the project's architecture, security boundaries, and testing conventions.
+- Root-level development guidance covering architecture, security boundaries, and testing conventions.
 
 ### Limitations
 

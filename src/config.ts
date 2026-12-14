@@ -16,8 +16,8 @@ const environmentSchema = z.strictObject({
     .string()
     .regex(/^[1-9]\d{0,4}$/)
     .transform(Number)
-    .pipe(z.int().min(1).max(65535))
-    .default(3000),
+    .pipe(z.int().min(24000).max(24999))
+    .default(24063),
   SECUREOPS_HTTP_ALLOW_PUBLIC_BIND: z.enum(['true', 'false']).default('false'),
   SECUREOPS_HTTP_ALLOWED_ORIGINS: z.string().optional(),
   SECUREOPS_HTTP_AUTH_TOKEN: z.string().optional(),

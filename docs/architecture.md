@@ -1,6 +1,6 @@
 # System architecture
 
-SecureOps MCP is a local simulation over wholly fictional resources. Its runnable MCP entry uses stdio and a selected SQLite file. The application has no cloud provider client or live resource mutation path. The [scope](scope.md) distinguishes this local entry from the configured HTTP viewer boundary, which has no runnable listener.
+SecureOps MCP is a local simulation over wholly fictional resources. Its runnable MCP entry uses stdio and a selected SQLite file. The application has no cloud provider client or live resource mutation path. The [scope](scope.md) distinguishes this local entry from the configured HTTP viewer boundary, served by the separate read-only [HTTP entry](http.md).
 
 ## Layers and trust boundaries
 
@@ -36,7 +36,7 @@ The diagram shows two separate sources of authority. `createMcpServer` derives t
 
 `loadConfig` validates the mode and resolves the selected database before a server or database opens. The local stdio entry supplies a server factory with trusted tool registration functions. Each SDK-created server receives its own configured SQLite connection and an issued local agent actor; the server's close handler closes that connection. The MCP factory accepts its connection as a dependency and verifies that its file and access mode match the validated configuration. Application services receive a connection, clock, ID generator, or policy loader where needed, which keeps their decisions local and deterministic when those dependencies are supplied explicitly.
 
-CLI commands select an existing local database explicitly for protected review and audit operations, own and close their connections, and authenticate a human for each protected invocation. The HTTP demo configuration and read-only factory boundary do not make a writable HTTP workflow or a runnable listener. For command and mode details, see [local setup](local-setup.md) and [permissions](permissions.md).
+CLI commands select an existing local database explicitly for protected review and audit operations, own and close their connections, and authenticate a human for each protected invocation. The HTTP entry opens a read-only connection per request and exposes only resource tools; it requires the configured demonstration Bearer secret before dispatch and has no writable workflow. Authentication compares fixed-size digests. A bounded socket-peer fixed-window limiter precedes authentication, and neither forwarded network headers, client identity headers nor tool arguments select peer authority or viewer identity. For command and mode details, see [local setup](local-setup.md) and [permissions](permissions.md).
 
 `src/infra/logging/logger.ts` accepts an injected sink, clock, ID source, and validated log level. The local stdio entry passes one logger through the server context; each handled tool call gets a correlation scope. The CLI router and dedicated command entries scope their own operations. Logging constructs only fixed fields and validated synthetic IDs, sends runtime records to stderr, and does not participate in workflow audit transactions. A logging failure is contained so it cannot change a tool or command result.
 

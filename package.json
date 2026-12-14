@@ -1,6 +1,6 @@
 {
   "name": "secureops-mcp",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "description": "An experimental personal hobby project for fictional cloud governance workflows over MCP",
   "type": "module",
@@ -19,20 +19,22 @@
     "demo:local": "tsx scripts/demo-local.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.test.json",
     "lint": "eslint .",
-    "format:check": "prettier --check src scripts/demo-local.ts scripts/smoke-stdio.mjs tests eslint.config.js vitest.config.ts package.json tsconfig.json tsconfig.test.json .prettierrc.json",
+    "format:check": "prettier --check src scripts/demo-local.ts scripts/smoke-stdio.mjs scripts/smoke-http.mjs tests eslint.config.js vitest.config.ts package.json tsconfig.json tsconfig.test.json .prettierrc.json",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "check": "npm run lint && npm run typecheck && npm run test:coverage && npm run build && npm run format:check"
+    "check": "npm run lint && npm run typecheck && npm run test:coverage && npm run build && npm run format:check",
+    "start:http": "node dist/http/server.js"
   },
   "dependencies": {
     "@inquirer/prompts": "8.7.3",
-    "@modelcontextprotocol/server": "2.3.1",
+    "@modelcontextprotocol/node": "2.1.2",
+    "@modelcontextprotocol/server": "2.4.0",
     "better-sqlite3": "13.0.3",
     "zod": "4.6.6"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
-    "@modelcontextprotocol/client": "2.3.1",
+    "@modelcontextprotocol/client": "2.4.0",
     "@types/better-sqlite3": "9.6.0",
     "@types/node": "24.19.2",
     "@vitest/coverage-v8": "5.0.4",

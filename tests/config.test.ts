@@ -11,7 +11,7 @@ const exampleToken = 'a'.repeat(32);
 function httpEnvironment(overrides: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
   return {
     SECUREOPS_MODE: 'http-demo',
-    SECUREOPS_HTTP_ALLOWED_ORIGINS: 'http://127.0.0.1:3000',
+    SECUREOPS_HTTP_ALLOWED_ORIGINS: 'http://127.0.0.1:24063',
     SECUREOPS_HTTP_AUTH_TOKEN: exampleToken,
     ...overrides,
   };
@@ -45,11 +45,14 @@ describe('loadConfig', () => {
     expect(() => loadConfig({ SECUREOPS_LOG_LEVEL: level }, workingDirectory)).toThrow(ConfigError);
   });
 
-  it.each(['0', '65536', '-1', '1.5', 'abc'])('rejects invalid HTTP port %s', (port) => {
-    expect(() =>
-      loadConfig(httpEnvironment({ SECUREOPS_HTTP_PORT: port }), workingDirectory),
-    ).toThrow(ConfigError);
-  });
+  it.each(['0', '23999', '25000', '65536', '-1', '1.5', 'abc'])(
+    'rejects invalid HTTP port %s',
+    (port) => {
+      expect(() =>
+        loadConfig(httpEnvironment({ SECUREOPS_HTTP_PORT: port }), workingDirectory),
+      ).toThrow(ConfigError);
+    },
+  );
 
   it.each(['', ':memory:', 'NUL.db', 'data/folder/'])(
     'rejects invalid database path %s',
@@ -63,7 +66,7 @@ describe('loadConfig', () => {
   it('rejects HTTP mode without a bearer credential', () => {
     expect(() =>
       loadConfig(
-        { SECUREOPS_MODE: 'http-demo', SECUREOPS_HTTP_ALLOWED_ORIGINS: 'http://127.0.0.1:3000' },
+        { SECUREOPS_MODE: 'http-demo', SECUREOPS_HTTP_ALLOWED_ORIGINS: 'http://127.0.0.1:24063' },
         workingDirectory,
       ),
     ).toThrow('exactly one HTTP bearer-token source');
@@ -76,9 +79,9 @@ describe('loadConfig', () => {
 
     expect(config.database.readOnly).toBe(true);
     expect(config.http.host).toBe('127.0.0.1');
-    expect(config.http.port).toBe(3000);
+    expect(config.http.port).toBe(24063);
     expect(config.http.allowPublicBind).toBe(false);
-    expect(config.http.allowedOrigins).toEqual(['http://127.0.0.1:3000']);
+    expect(config.http.allowedOrigins).toEqual(['http://127.0.0.1:24063']);
     expect(config.http.auth.token).toBe(exampleToken);
     expect(JSON.stringify(config)).not.toContain(exampleToken);
   });
@@ -99,7 +102,7 @@ describe('loadConfig', () => {
     expect(config.http.allowPublicBind).toBe(true);
   });
 
-  it.each(['*', 'http://example.com', 'https://example.com/path', 'http://127.0.0.1:3000/'])(
+  it.each(['*', 'http://example.com', 'https://example.com/path', 'http://127.0.0.1:24063/'])(
     'rejects unsafe or non-origin allowlist entry %s',
     (origin) => {
       expect(() =>

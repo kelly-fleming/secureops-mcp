@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/kelly-fleming/secureops-mcp/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kelly-fleming/secureops-mcp/actions/workflows/ci.yml)
 
-SecureOps MCP is my experimental personal hobby project for trying out cloud resource governance workflows through the Model Context Protocol (MCP). I work on it in my own time, independently of any company or commercial entity. It uses a local SQLite database of fictional AWS, Azure, and GCP resources to demonstrate deterministic analysis, policy previews, change proposals, independent human review, simulated execution, and audit records. The runnable local server communicates over stdio; every resource change stays in synthetic local state.
+SecureOps MCP is my experimental personal hobby project for trying out cloud resource governance workflows through the Model Context Protocol (MCP). I work on it in my own time, independently of any company or commercial entity. It uses a local SQLite database of fictional AWS, Azure, and GCP resources to demonstrate deterministic analysis, policy previews, change proposals, independent human review, simulated execution, and audit records. The full local workflow uses stdio, with a separate authenticated read-only Streamable HTTP entry for resource inspection; every resource change stays in synthetic local state.
 
 **All resources, owners, utilization figures, and costs are invented.** This project does not connect to cloud accounts, change real infrastructure, calculate actual savings, certify compliance, or need provider credentials or a paid API key. Do not add customer data, real account identifiers, or secrets to its fixtures.
 
@@ -26,13 +26,14 @@ twelve resources on a fresh database. To try proposal creation, human review,
 and simulated execution, follow the
 [Docker guided demo](docs/docker.md#guided-demo-and-terminal-review).
 Its setup resets only the disposable Docker demo database. This is a terminal
-and MCP application; there is no browser UI, localhost URL, or cloud account setup.
+and MCP application; there is no browser UI or cloud account setup.
 MCP clients launch `docker compose run --rm -T secureops` from this repository root;
 see [Docker client configuration](docs/docker.md#connect-an-mcp-client).
 For a single lifecycle entry point, use `bash deploy.sh start`, `stop`, `restart`,
 `status`, or `check` from Git Bash or another Bash terminal. Start builds and
-seeds absent fictional resources without resetting saved state. The current
-stdio application opens no network ports.
+seeds absent fictional resources without resetting saved state. The default
+stdio application opens no network ports. The optional HTTP profile publishes
+only host loopback port 24063; see [HTTP setup](docs/http.md).
 
 If you prefer running without Docker, install Node 24 and run these commands from
 the repository root in Bash. They install locked dependencies,
@@ -46,6 +47,14 @@ npm run db:seed -- --db-path data/demo/secureops-demo.db
 
 The seed command preserves existing fictional resource and proposal state on repeat runs. Connect an MCP client to `node dist/mcp/stdio.js` in `local-full` mode with `SECUREOPS_DB_PATH` set to the **absolute path** of `data/demo/secureops-demo.db`; otherwise the server's default `data/secureops.db` is a different file. [Local setup](docs/local-setup.md) gives Bash path commands, plus [VS Code](examples/vscode-mcp.json) and [MCP Inspector](examples/inspector.md) client examples. A terminal running the stdio entry by itself is not an interactive tool menu.
 
+## Optional authenticated HTTP demo
+
+Follow [HTTP setup](docs/http.md) to start the optional listener and provision a
+private random Bearer token. A dependency-free [HTTP smoke client](scripts/smoke-http.mjs)
+can verify tool discovery, fictional reads and the read-only boundary over
+loopback. No public deployment, browser UI, OAuth/OIDC or real cloud account is
+required or provided.
+
 ## What is implemented
 
 The local stdio server registers these tools:
@@ -58,7 +67,7 @@ The local stdio server registers these tools:
 | `execute_change` | Update synthetic local state after an authenticated reviewer decision and fresh policy and version checks. |
 | `get_audit_log` | Read bounded, redacted workflow summaries. |
 
-The separate interactive CLI enrolls a first local reviewer, lists pending proposals, records an authenticated approval or rejection, and offers read-only audit listing and chain verification. The HTTP demo has configuration and server-factory boundaries, but this repository does not provide a runnable HTTP listener. [Scope and implementation status](docs/scope.md) describes the modes in more detail.
+The separate interactive CLI enrolls a first local reviewer, lists pending proposals, records an authenticated approval or rejection, and offers read-only audit listing and chain verification. A separate read-only Streamable HTTP entry exposes only the three resource tools; see [HTTP transport and Docker setup](docs/http.md). It requires a shared Bearer secret for single-operator demo access, not production OAuth/OIDC. [Scope and implementation status](docs/scope.md) describes the modes in more detail.
 
 ## How it fits together
 
@@ -92,7 +101,10 @@ Replace the sample ID with the value printed by the runner. The reviewer CLI ask
 ## Runtime and checks
 
 The app uses Node 24, TypeScript, Zod, and local SQLite. MCP runs over stdio
-using `@modelcontextprotocol/server` 2.3.1. There is no runnable HTTP listener.
+using `@modelcontextprotocol/server` 2.4.0. The separate HTTP entry uses the
+compatible `@modelcontextprotocol/node` 2.1.2 adapter. The lockfile resolves
+`@hono/node-server` 2.1.12 and `hono` 4.13.27. HTTP requests are bounded by a
+process-local socket-peer rate limit before authentication and database access.
 
 `npm run check` runs lint, typechecks, the full test suite with coverage once,
 build, and formatting checks. Coverage reports all `src/**/*.ts` files and
