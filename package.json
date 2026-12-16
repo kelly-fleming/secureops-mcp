@@ -38,11 +38,11 @@
     "@types/better-sqlite3": "9.6.0",
     "@types/node": "24.19.2",
     "@vitest/coverage-v8": "5.0.4",
-    "eslint": "10.12.0",
+    "eslint": "10.17.0",
     "prettier": "3.9.10",
     "tsx": "4.23.15",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.71.1",
+    "typescript-eslint": "8.76.0",
     "vitest": "5.0.4"
   }
 }
