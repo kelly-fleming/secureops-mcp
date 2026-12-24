@@ -5,7 +5,11 @@
 
 See the [changelog](CHANGELOG.md) for version history and technical changes.
 
-SecureOps MCP is my experimental personal hobby project for trying out cloud resource governance workflows through the Model Context Protocol (MCP). I work on it in my own time, independently of any company or commercial entity. It uses a local SQLite database of fictional AWS, Azure, and GCP resources to demonstrate deterministic analysis, policy previews, change proposals, independent human review, simulated execution, and audit records. The full local workflow uses stdio, with a separate authenticated read-only Streamable HTTP entry for resource inspection; every resource change stays in synthetic local state.
+SecureOps MCP is an independent, open-source reference implementation exploring how AI agents can interact with cloud infrastructure through controlled, auditable, and policy-governed workflows using the Model Context Protocol (MCP).
+
+Built with TypeScript, Node.js, and SQLite, the project demonstrates deterministic resource analysis, policy evaluation, change proposals, independent human approval, transactional audit logging, and simulated execution across fictional AWS, Azure, and GCP environments.  The full local workflow operates over stdio, with a separate authenticated, read-only Streamable HTTP endpoint for resource inspection.
+
+This project is developed independently in my personal capacity and is unaffiliated with any company or commercial organization.  All resource changes remain confined to synthetic local state.
 
 **All resources, owners, utilization figures, and costs are invented.** This project does not connect to cloud accounts, change real infrastructure, calculate actual savings, certify compliance, or need provider credentials or a paid API key. Do not add customer data, real account identifiers, or secrets to its fixtures.
 
